@@ -142,7 +142,7 @@ missing.size ? bad('missing files: ' + [...missing.entries()].slice(0, 8).map(([
   const g = core.L.genres[0], s = core.snapsOf(g.id)[0], problems = [];
   if (!s) return problems.push('no snapshot') && bad('permalink line: no snapshot');
   [['index.html', ''], ['all.html', 'all.html']].forEach(([f, pre]) => {
-    const want = '<p class="cite" id="cite">Cite this snapshot: <a href="' + pre + '#' + g.id + '-' + s.capturedAt + '">' + SITE_URL + pre + '#' + g.id + '-' + s.capturedAt + '</a></p>';
+    const want = '<p class="cite" id="cite">Cite this snapshot: <a href="' + pre + '#' + g.id + '-' + s.capturedAt + '">' + SITE_URL + pre.replace('.html', '') + '#' + g.id + '-' + s.capturedAt + '</a></p>';
     if (!rd(f).includes(want)) problems.push(f + ': permalink line missing or wrong');
   });
   problems.length ? bad('permalink line: ' + problems.join('; ')) : ok('permalink line: index.html and all.html point to #' + g.id + '-' + s.capturedAt);

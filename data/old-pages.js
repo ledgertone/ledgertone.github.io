@@ -71,6 +71,8 @@ window.LEDGERTONE_OLD_PAGES = [
   "pharmacist",
   "phonk-killer",
   "phonk-king",
+  "phonk-me",
+  "phonkyrie",
   "raizhell",
   "reezy",
   "sadfriendd",

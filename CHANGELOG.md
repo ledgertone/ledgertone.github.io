@@ -2,6 +2,12 @@
 
 Format follows Keep a Changelog. Dates are YYYY-MM-DD.
 
+## [1.77.0] - 2026-11-30
+### Changed
+- Every artist page is static now (owner decision, Search Console "Page indexing": most pages were crawled or discovered but not indexed). Before, an ordinary page had the title "Ledgertone", a placeholder description and an empty body until the script ran. `scripts/build-artist-pages.js` writes all pages with figures and text by default, `--shell` writes the old shells. Rule 13 of `AGENTS.md`, `CLAUDE.md` and `docs/DATA.md` updated.
+- Redirect pages for two more old root addresses reported as 404: `phonk-me.html`, `phonkyrie.html`.
+- Links to the owner site without `.html`. Check 10 of `scripts/check-release.js` expects the address of the full list without `.html`, as the build writes it.
+
 ## [1.76.0] - 2026-11-11
 ### Added
 - Redirect pages for the old root addresses of artist pages (Search Console reported them as "Not found (404)" after the move to `artists/` in v1.58.0). GitHub Pages ignores a `_redirects` file, so the owner's `_redirects` (94 old addresses) was turned into `data/old-pages.js` and removed. `scripts/build-old-redirects.js` (run by `build-all.js`) writes `<slug>.html` in the root for every slug of that list whose page `artists/<slug>.html` still exists: canonical to the new address, meta refresh 0 and `location.replace`, which Google treats as a permanent redirect. No tracker, no version stamp, so the files stay the same between versions. Check 13 of `scripts/check-release.js` allows only these pages in the root (slug in the list, target in the page map). Rule 29 of `AGENTS.md` updated.

@@ -2,7 +2,7 @@
 //   numbers, places, links: data/snapshots.js, data/unverified.js, data/links.js (through assets/ledger-core.js)
 //   every line of text: data/artist-text.js
 // In the browser it fills <main> of a page whose <body> has data-artist="<key>". In node (scripts/build-artist-pages.js) the same code
-// renders settwor.html and settwor-ru.html as static pages (and every page with --static), so there is one implementation and no copy to keep in sync.
+// renders every page as a static page (v1.77.0; --shell writes the old shells), so there is one implementation and no copy to keep in sync.
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) { module.exports = factory; return; }
   root.LedgertoneArtistPage = factory;
@@ -139,7 +139,7 @@
       var chips = '<li class="lbl">' + esc(t.genresLbl) + '</li>' + genres.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join(''); // v1.58.0: the label says that these are genres
       var links = [];
       if (a.site) links.push([fmt(t.linkSite, vn), a.site]);
-      links.push([t.profBio, a.site + 'bio.html']);
+      links.push([t.profBio, a.site + 'bio']);
       links.push([t.profCdra, CDRA]);
       profiles.forEach(function (p) { links.push([p.label, p.url]); });
       var plinks = '<ul class="plinks">\n' + links.map(function (x) { return '<li><a class="plink glass glass-flat" href="' + esc(x[1]) + '" rel="noopener"><span class="pl-n">' + esc(x[0]) + '</span></a></li>'; }).join('\n') + '\n</ul>';

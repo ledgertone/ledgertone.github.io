@@ -1,8 +1,7 @@
-// Builds the artist pages. Since v0.85.0 (owner decision) the artist pages hold NO figures and NO text: every page is a small shell
-// (head snippet, nav, footer, version tags, <body data-artist="<key>">) and assets/artist-page.js fills it in the browser from the database
-// (data/snapshots.js, data/unverified.js, data/links.js) and from the one text file data/artist-text.js. So a changed line or number never touches the pages.
-// Static pages are written only for SETTWOR (settwor.html and settwor-ru.html, so search engines and AI answers can read the owner's figure without JavaScript)
-// and for every artist with the flag --static (the old behaviour, same code and same text file, use it if you want every page readable without JavaScript).
+// Builds the artist pages. Since v1.77.0 (owner decision, Search Console: most pages were not indexed) every artist page is static:
+// title, description, canonical, JSON-LD, figures and text are in the HTML, from data/*.js and data/artist-text.js through assets/artist-page.js.
+// So every change of data or text needs a rebuild: node scripts/build-artist-pages.js (or node scripts/build-all.js).
+// The flag --shell writes the pages as they were from v0.85.0 to v1.76.0 (no figures, filled in the browser; places 1 to 10 and SETTWOR stay static).
 // The same script writes data/artist-pages.js (name to file map for assets/app.js), sitemap.xml and docs/settwor-site-snippet.html.
 // Run after ANY data change, after a change of data/artist-text.js (for the two SETTWOR pages) and after every version bump: node scripts/build-artist-pages.js [--static] (or node scripts/build-all.js)
 // The page shell is copied from about.html (head snippet with Consent Mode, nav, footer, version tags).
@@ -14,7 +13,7 @@ const core = require(path.join(root, 'assets', 'ledger-core.js'))(window);
 require(path.join(root, 'data', 'artist-text.js'));
 const AP = require(path.join(root, 'assets', 'artist-page.js'))(core, window.LEDGERTONE_TEXT);
 const VERSION = JSON.parse(fs.readFileSync(path.join(root, 'version.json'), 'utf8')).version;
-const STATIC_ALL = process.argv.includes('--static');
+const STATIC_ALL = !process.argv.includes('--shell'); // v1.77.0 (owner decision): every page is static, --shell writes the old shells
 // Static pages for the best artists (v1.32.0, assistant idea from TODO): places 1 to STATIC_TOP of every genre (latest snapshot, same order as the home page) are written with figures and text, readable without JavaScript.
 const STATIC_TOP = 10;
 const STATIC_KEYS = new Set();
