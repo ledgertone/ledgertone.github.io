@@ -1,6 +1,7 @@
 # TODO
 
 ## Done
+- [x] v1.78.1: `.assetsignore` keeps internal files off the site. After publishing: `/AGENTS.md` and `/scripts/check-release.js` must answer 404, the ranking pages must work.
 - [x] v1.78.0: `directory.html` with links to every artist page, local links without `.html`, new sitemap dates. Checked by `check-release.js` and headless Chromium, not on the live site. `_redirects` with permanent 301 rules added (check 17). Open for the owner: publish, confirm on the live site that a `.html` address answers 301, resubmit `sitemap.xml` in Search Console
 - [x] v1.77.0: all artist pages static, redirect pages for `phonk-me` and `phonkyrie`. Node checks only, not seen on the live site. Open for the owner: publish, then in Search Console check a few artist pages with URL Inspection; indexing of the pages is decided by Google and is not guaranteed
 - [x] v1.76.0: 94 redirect pages for the old root artist addresses (`data/old-pages.js`, `scripts/build-old-redirects.js`, check 13), `_redirects` removed (GitHub Pages ignores it). Open for the owner: after publishing, in Search Console open "Not found (404)" and press "Validate fix"; the "Page with redirect" and "Alternate page with proper canonical tag" groups are expected and are not errors (http to https, the old addresses, and the address without `.html` that GitHub Pages also serves).

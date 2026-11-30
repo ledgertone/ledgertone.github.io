@@ -2,6 +2,10 @@
 
 Format follows Keep a Changelog. Dates are YYYY-MM-DD.
 
+## [1.78.1] - 2026-11-30
+### Changed
+- Internal files are no longer published (owner request): new `.assetsignore` (instructions and notes, `docs/`, `scripts/`, `skills/`, `top100/`, build-only data, `CNAME`, git files). Rule 33 in `AGENTS.md`, check 18 in `scripts/check-release.js`. Effect to be confirmed on the live site. The GitHub repository is not affected.
+
 ## [1.78.0] - 2026-11-30
 ### Added
 - `directory.html` ("All artist pages", `scripts/build-directory.js`): plain links to every artist page, grouped by first letter, linked from every footer and listed in `sitemap.xml`. Before, most artist pages had no ordinary link on the site and were known only through the sitemap.

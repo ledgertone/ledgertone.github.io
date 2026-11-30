@@ -1,0 +1,23 @@
+# Not pages of the site, so they are not published (v1.78.1). The host (Cloudflare static assets) does not upload these files.
+# The GitHub repository is not affected by this file.
+.assetsignore
+.git
+.github
+.gitignore
+.nojekyll
+.wrangler
+wrangler.jsonc
+wrangler.toml
+node_modules
+.env*
+.dev.vars*
+*.md
+*.bat
+*.zip
+/CNAME
+/docs
+/scripts
+/skills
+/top100
+/data/old-pages.js
+/data/pages-manifest.json

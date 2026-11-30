@@ -266,5 +266,15 @@ missing.size ? bad('missing files: ' + [...missing.entries()].slice(0, 8).map(([
   problems.length ? bad('_redirects: ' + problems.slice(0, 5).join('; ')) : ok('_redirects: ' + lines.length + ' permanent rules, every target exists, no chains');
 })();
 
+// 18 .assetsignore (v1.78.1, rule 33): internal files are not published and no page points into an unpublished folder
+(function () {
+  if (!fs.existsSync(path.join(root, '.assetsignore'))) return bad('.assetsignore is missing');
+  const lines = rd('.assetsignore').split(/\r?\n/);
+  const missing = ['.git', '*.md', '/docs', '/scripts', '/skills'].filter((x) => !lines.includes(x));
+  const hits = htmls.filter((f) => /(?:href|src)="(?:\.\.\/|\.\/|\/)?(?:docs|scripts|skills|top100)\//.test(rd(f)));
+  if (missing.length || hits.length) bad('.assetsignore: missing ' + (missing.join(', ') || 'nothing') + '; pages pointing to unpublished files: ' + (hits.slice(0, 5).join(', ') || 'none'));
+  else ok('.assetsignore: internal files are not published, no page points to them');
+})();
+
 console.log(fails ? '\n' + fails + ' check(s) failed' : '\nall checks passed');
 process.exit(fails ? 1 : 0);
