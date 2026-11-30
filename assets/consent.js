@@ -57,7 +57,7 @@
     bar.setAttribute("aria-labelledby", "consent-title");
     bar.innerHTML =
       '<h2 id="consent-title">' + TXT.title + '</h2>' +
-      "<p>" + TXT.body + '<a href="/privacy.html"' + (RU ? ' hreflang="en"' : '') + '>' + TXT.policy + '</a>' + TXT.tail + '</p>' +
+      "<p>" + TXT.body + '<a href="/privacy"' + (RU ? ' hreflang="en"' : '') + '>' + TXT.policy + '</a>' + TXT.tail + '</p>' +
       '<div class="consent-actions"><button type="button" class="cbtn glass glass-flat" data-c="denied">' + TXT.reject + '</button>' +
       '<button type="button" class="cbtn glass glass-flat" data-c="granted">' + TXT.accept + '</button></div>';
     bar.addEventListener("click", function (e) {

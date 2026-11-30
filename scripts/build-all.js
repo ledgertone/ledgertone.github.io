@@ -4,4 +4,6 @@ require('./build-ranking-files.js');
 require('./build-home.js');
 require('./build-feed.js');
 require('./build-spotify.js');
+require('./build-directory.js');
+require('./build-redirects.js');
 require('./build-old-redirects.js');

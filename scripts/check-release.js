@@ -76,7 +76,10 @@ htmls.forEach((f) => {
     const u = m[1];
     if (/^(https?:|mailto:|tel:|data:|javascript:|spotify:|\/\/)/.test(u)) return;
     if (/^data\/artist-media[a-z0-9-]*\.js$/.test(u)) return;
-    const target = u[0] === '/' ? path.join(root, u) : path.join(root, path.dirname(f), u);
+    let target = u[0] === '/' ? path.join(root, u) : path.join(root, path.dirname(f), u);
+    // v1.78.0: clean addresses: a folder means its index.html, a name without extension means <name>.html
+    if (fs.existsSync(target) && fs.statSync(target).isDirectory()) target = path.join(target, 'index.html');
+    else if (!fs.existsSync(target) && !path.extname(target)) target += '.html';
     if (!fs.existsSync(target)) { const k = u; missing.set(k, (missing.get(k) || []).concat(f)); }
   });
 });
@@ -141,8 +144,8 @@ missing.size ? bad('missing files: ' + [...missing.entries()].slice(0, 8).map(([
   const core = require(path.join(root, 'assets/ledger-core.js'))(window);
   const g = core.L.genres[0], s = core.snapsOf(g.id)[0], problems = [];
   if (!s) return problems.push('no snapshot') && bad('permalink line: no snapshot');
-  [['index.html', ''], ['all.html', 'all.html']].forEach(([f, pre]) => {
-    const want = '<p class="cite" id="cite">Cite this snapshot: <a href="' + pre + '#' + g.id + '-' + s.capturedAt + '">' + SITE_URL + pre.replace('.html', '') + '#' + g.id + '-' + s.capturedAt + '</a></p>';
+  [['index.html', ''], ['all.html', 'all']].forEach(([f, pre]) => {
+    const want = '<p class="cite" id="cite">Cite this snapshot: <a href="' + pre + '#' + g.id + '-' + s.capturedAt + '">' + SITE_URL + pre + '#' + g.id + '-' + s.capturedAt + '</a></p>';
     if (!rd(f).includes(want)) problems.push(f + ': permalink line missing or wrong');
   });
   problems.length ? bad('permalink line: ' + problems.join('; ')) : ok('permalink line: index.html and all.html point to #' + g.id + '-' + s.capturedAt);
@@ -155,7 +158,7 @@ missing.size ? bad('missing files: ' + [...missing.entries()].slice(0, 8).map(([
     [...rd(f).matchAll(/<iframe\b[^>]*>/g)].forEach((m) => {
       n++;
       const src = (m[0].match(/\ssrc=\"([^\"]*)\"/) || [])[1] || '';
-      if (!/^https:\/\/cdra\.settwor\.com\.pl\/embed\/[A-Za-z0-9-]+\.html$/.test(src)) problems.push(f + ': iframe src ' + src);
+      if (!/^https:\/\/cdra\.settwor\.com\.pl\/embed\/[A-Za-z0-9-]+$/.test(src)) problems.push(f + ': iframe src ' + src);
       if (!/\sreferrerpolicy=\"no-referrer\"/.test(m[0]) || !/\sloading=\"lazy\"/.test(m[0]) || !/\stitle=\"[^\"]+\"/.test(m[0])) problems.push(f + ': iframe without referrerpolicy, loading or title');
     });
   });
@@ -230,6 +233,37 @@ missing.size ? bad('missing files: ' + [...missing.entries()].slice(0, 8).map(([
     });
   })('');
   hits.length ? bad('github.io found in ' + hits.slice(0, 5).join(', ') + (hits.length > 5 ? ' and ' + (hits.length - 5) + ' more' : '') + ' (AGENTS.md rule 31)') : ok('no github.io in any text file of the site (the text inside og-image.png is checked by eye)');
+})();
+
+// 16 clean local links and the directory page (v1.78.0, rule 32)
+(function () {
+  const problems = [];
+  htmls.forEach((f) => {
+    const m = rd(f).match(/<(?:a|link)\b[^>]*?\shref="(?![a-z][a-z0-9+.-]*:|\/\/)[^"#?<>]*\.html(?=["#?])/i);
+    if (m) problems.push(f + ': ' + m[0]);
+  });
+  const dir = fs.existsSync(path.join(root, 'directory.html')) ? rd('directory.html') : '';
+  const files = [...rd('data/artist-pages.js').matchAll(/: "([^"]+)\.html"/g)].map((m) => m[1]);
+  const lost = files.filter((f) => !dir.includes('<a href="' + f + '">'));
+  if (lost.length) problems.push('directory.html lacks ' + lost.length + ' artist pages, for example ' + lost.slice(0, 3).join(', '));
+  problems.length ? bad('clean links: ' + problems.slice(0, 5).join('; ')) : ok('clean links: no local .html link in ' + htmls.length + ' pages, directory.html links all ' + files.length + ' artist pages');
+})();
+
+// 17 _redirects (v1.78.0, rule 32): permanent rules, within the host limit, every target exists, no loop
+(function () {
+  if (!fs.existsSync(path.join(root, '_redirects'))) return bad('_redirects is missing');
+  const lines = rd('_redirects').split(/\r?\n/).filter(Boolean), problems = [], sources = new Set();
+  if (lines.length > 2000) problems.push(lines.length + ' rules, the limit is 2000');
+  lines.forEach((l) => {
+    const p = l.split(' ');
+    if (p.length !== 3 || p[2] !== '301' || p[0][0] !== '/' || p[1][0] !== '/') return problems.push('bad rule: ' + l);
+    if (sources.has(p[0])) problems.push('duplicate source ' + p[0]);
+    sources.add(p[0]);
+    const target = p[1] === '/' ? 'index.html' : p[1].slice(1) + '.html';
+    if (!fs.existsSync(path.join(root, target))) problems.push('target missing: ' + p[1]);
+  });
+  lines.forEach((l) => { const t = l.split(' ')[1]; if (sources.has(t)) problems.push('chain or loop at ' + t); });
+  problems.length ? bad('_redirects: ' + problems.slice(0, 5).join('; ')) : ok('_redirects: ' + lines.length + ' permanent rules, every target exists, no chains');
 })();
 
 console.log(fails ? '\n' + fails + ' check(s) failed' : '\nall checks passed');

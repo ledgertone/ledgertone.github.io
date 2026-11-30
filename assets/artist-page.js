@@ -23,7 +23,7 @@
   var CDRA = 'https://cdra.settwor.com.pl/';
   var awardsBlock = function (t, v) {
     var frame = function (item, dark) {
-      return '<iframe class=\"' + (dark ? 'aw-d' : 'aw-l') + '\" src=\"' + CDRA + 'embed/' + esc(item.file) + (dark ? '-dark' : '') + '.html\" title=\"' + esc(item.title) + '\" loading=\"lazy\" referrerpolicy=\"no-referrer\"' + (dark ? ' style=\"color-scheme:dark\"' : ' style=\"color-scheme:light\"') + '></iframe>';
+      return '<iframe class=\"' + (dark ? 'aw-d' : 'aw-l') + '\" src=\"' + CDRA + 'embed/' + esc(item.file) + (dark ? '-dark' : '') + '\" title=\"' + esc(item.title) + '\" loading=\"lazy\" referrerpolicy=\"no-referrer\"' + (dark ? ' style=\"color-scheme:dark\"' : ' style=\"color-scheme:light\"') + '></iframe>';
     };
     return '<h2>' + esc(t.awardsH) + '</h2>\n<p>' + esc(fmt(t.awardsLead, v)) + '</p>\n<div class=\"awards\">\n'
       + t.awardsItems.map(function (it) { return '<div class=\"award\">' + frame(it, false) + frame(it, true) + '</div>'; }).join('\n')
@@ -180,7 +180,7 @@
     var a = core.pageArtists().find(function (x) { return x.key === key; });
     var r = a && model(a, lang);
     var set = function (sel, make) { var el = doc.head.querySelector(sel); if (!el) { el = make(); doc.head.appendChild(el); } return el; };
-    if (!r) { main.innerHTML = '<section class="wrap doc"><p>' + esc(TEXT[lang].missing) + '</p><p><a href="../index.html">' + esc(TEXT[lang].linkRank) + '</a></p></section>'; return; }
+    if (!r) { main.innerHTML = '<section class="wrap doc"><p>' + esc(TEXT[lang].missing) + '</p><p><a href="../">' + esc(TEXT[lang].linkRank) + '</a></p></section>'; return; }
     main.innerHTML = r.body.replace(/^<main>\n/, '').replace(/\n<\/main>$/, '');
     doc.title = r.title;
     set('meta[name="description"]', function () { var e = doc.createElement('meta'); e.name = 'description'; return e; }).setAttribute('content', r.desc);

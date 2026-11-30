@@ -2,6 +2,15 @@
 
 Format follows Keep a Changelog. Dates are YYYY-MM-DD.
 
+## [1.78.0] - 2026-11-30
+### Added
+- `directory.html` ("All artist pages", `scripts/build-directory.js`): plain links to every artist page, grouped by first letter, linked from every footer and listed in `sitemap.xml`. Before, most artist pages had no ordinary link on the site and were known only through the sitemap.
+- `_redirects` (`scripts/build-redirects.js`, check 17): permanent 301 rules for every `.html` page address and for the old root artist addresses, in place of the temporary redirect of the host. Effect to be confirmed on the live site.
+- Check 16 in `scripts/check-release.js` (no local `.html` link, the directory is complete). Rule 32 in `AGENTS.md`.
+### Changed
+- Local links no longer use `.html` (pages, `assets/app.js`, `assets/consent.js`, redirect pages, CDRA award frames): the host answered each `.html` address with a temporary redirect.
+- `lastmod` in `sitemap.xml` is the later of the data date and `PAGES_CHANGED` (2026-11-30).
+
 ## [1.77.0] - 2026-11-30
 ### Changed
 - Every artist page is static now (owner decision, Search Console "Page indexing": most pages were crawled or discovered but not indexed). Before, an ordinary page had the title "Ledgertone", a placeholder description and an empty body until the script ran. `scripts/build-artist-pages.js` writes all pages with figures and text by default, `--shell` writes the old shells. Rule 13 of `AGENTS.md`, `CLAUDE.md` and `docs/DATA.md` updated.

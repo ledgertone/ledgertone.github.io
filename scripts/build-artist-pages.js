@@ -24,7 +24,7 @@ const tpl = readCRLF('about.html');
 // v1.58.0 (owner request): every artist page except SETTWOR is written to artists/<slug>.html, so the page shell (copied from about.html, which sits in the root) gets ../ in front of every local href and src.
 // Links that already start with ../, / or # or carry a scheme are left alone, so the step can run twice without harm.
 fs.mkdirSync(path.join(root, 'artists'), { recursive: true });
-const UP = (h) => h.replace(/(\s(?:href|src)=")(?![a-z][a-z0-9+.-]*:|\/|#|\.\.\/)/gi, '$1../');
+const UP = (h) => h.replace(/(\shref=")\.\/(?=["#?])/g, '$1../').replace(/(\s(?:href|src)=")(?![a-z][a-z0-9+.-]*:|\/|#|\.\.\/)/gi, '$1../');
 
 function buildPage(a, lang) {
   const ru = lang === 'ru', file = ru ? a.fileRu : a.file;
@@ -56,9 +56,9 @@ function buildPage(a, lang) {
   h = h.replace(/ aria-current="page"/g, '');
   if (ru) {
     // Russian shell: nav and footer in Russian, links to the English-only pages say so
-    sub(/<a class="link" href="about\.html">About<\/a>/, '<a class="link" href="about.html" hreflang="en">\u041e \u043f\u0440\u043e\u0435\u043a\u0442\u0435</a>');
+    sub(/<a class="link" href="about">About<\/a>/, '<a class="link" href="about.html" hreflang="en">\u041e \u043f\u0440\u043e\u0435\u043a\u0442\u0435</a>');
     sub(/<p>Ledgertone is an independent project and is not affiliated with Pandora\. Pandora is a trademark of its respective owner\.<\/p>/, '<p>Ledgertone \u043d\u0435\u0437\u0430\u0432\u0438\u0441\u0438\u043c\u044b\u0439 \u043f\u0440\u043e\u0435\u043a\u0442 \u0438 \u043d\u0438\u043a\u0430\u043a \u043d\u0435 \u0441\u0432\u044f\u0437\u0430\u043d \u0441 Pandora. Pandora \u044f\u0432\u043b\u044f\u0435\u0442\u0441\u044f \u0442\u043e\u0432\u0430\u0440\u043d\u044b\u043c \u0437\u043d\u0430\u043a\u043e\u043c \u0441\u0432\u043e\u0435\u0433\u043e \u0432\u043b\u0430\u0434\u0435\u043b\u044c\u0446\u0430.</p>');
-    sub(/<p class="flinks">[\s\S]*?<button type="button" class="linkbtn glass" id="cookie-settings" hidden>Cookie settings<\/button><\/p>/, '<p class="flinks"><a href="index.html" hreflang="en">\u0420\u0435\u0439\u0442\u0438\u043d\u0433</a><a href="about.html" hreflang="en">\u041e \u043f\u0440\u043e\u0435\u043a\u0442\u0435 (English)</a><a href="' + a.fileRu + '">SETTWOR \u043d\u0430 Pandora</a><a href="https://settwor.com.pl/projects/">\u041f\u0440\u043e\u0435\u043a\u0442\u044b SETTWOR</a><a href="privacy.html" hreflang="en">\u041f\u043e\u043b\u0438\u0442\u0438\u043a\u0430 \u043a\u043e\u043d\u0444\u0438\u0434\u0435\u043d\u0446\u0438\u0430\u043b\u044c\u043d\u043e\u0441\u0442\u0438 (English)</a><button type="button" class="linkbtn glass" id="cookie-settings" hidden>\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 cookie</button></p>');
+    sub(/<p class="flinks">[\s\S]*?<button type="button" class="linkbtn glass" id="cookie-settings" hidden>Cookie settings<\/button><\/p>/, '<p class="flinks"><a href="index.html" hreflang="en">\u0420\u0435\u0439\u0442\u0438\u043d\u0433</a><a href="directory.html" hreflang="en">\u0412\u0441\u0435 \u0430\u0440\u0442\u0438\u0441\u0442\u044b</a><a href="about.html" hreflang="en">\u041e \u043f\u0440\u043e\u0435\u043a\u0442\u0435 (English)</a><a href="' + a.fileRu + '">SETTWOR \u043d\u0430 Pandora</a><a href="https://settwor.com.pl/projects/">\u041f\u0440\u043e\u0435\u043a\u0442\u044b SETTWOR</a><a href="privacy.html" hreflang="en">\u041f\u043e\u043b\u0438\u0442\u0438\u043a\u0430 \u043a\u043e\u043d\u0444\u0438\u0434\u0435\u043d\u0446\u0438\u0430\u043b\u044c\u043d\u043e\u0441\u0442\u0438 (English)</a><button type="button" class="linkbtn glass" id="cookie-settings" hidden>\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 cookie</button></p>');
     sub(/<p class="ver">Version /, '<p class="ver">\u0412\u0435\u0440\u0441\u0438\u044f ');
   }
   if (!a.owner) h = UP(h);
@@ -114,9 +114,11 @@ console.log('built data/artist-pages.js: ' + ARTISTS.length + ' artists');
 const dateOf = (a) => { const h = historyOf(a.name); return h.length ? h[0].date : null; };
 const allDates = L.snapshots.map((x) => x.capturedAt).filter(Boolean).sort();
 const lastAll = allDates[allDates.length - 1];
-const loc = (f, d, alts) => '  <url><loc>' + SITE + f + '</loc><lastmod>' + d + '</lastmod>' + (alts ? '\n' + alts + '\n  ' : '') + '</url>';
+// v1.78.0: lastmod is the later of the data date and the day the page markup or text last changed. Set PAGES_CHANGED when the pages themselves change.
+const PAGES_CHANGED = '2026-11-30';
+const loc = (f, d, alts) => '  <url><loc>' + SITE + f + '</loc><lastmod>' + (d > PAGES_CHANGED ? d : PAGES_CHANGED) + '</lastmod>' + (alts ? '\n' + alts + '\n  ' : '') + '</url>';
 const altX = (a) => ['en', 'ru', 'x-default'].map((h) => '    <xhtml:link rel="alternate" hreflang="' + h + '" href="' + SITE + (h === 'ru' ? a.fileRu : a.file) + '"/>').join('\n');
-const urls = [loc('', lastAll), loc('all.html', lastAll), loc('spotify.html', '2026-10-29')];
+const urls = [loc('', lastAll), loc('all.html', lastAll), loc('directory.html', lastAll), loc('spotify.html', '2026-10-29')];
 ARTISTS.forEach((a) => { urls.push(loc(a.file, dateOf(a), a.fileRu ? altX(a) : null)); if (a.fileRu) urls.push(loc(a.fileRu, dateOf(a), altX(a))); });
 urls.push(loc('about.html', '2026-10-24'), loc('privacy.html', '2026-10-24'));
 writeCRLF('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls.join('\n') + '\n</urlset>\n');

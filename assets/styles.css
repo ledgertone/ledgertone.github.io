@@ -463,3 +463,11 @@ h1{margin-bottom:16px}
 }
 .search input::-webkit-search-cancel-button{filter:grayscale(1)}
 a{color:var(--ink);text-underline-offset:3px}
+/* v1.78.0: directory.html, plain links to every artist page */
+.doc .dirjump{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.doc .dirjump a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 12px;border-radius:999px;font-size:.9375rem;font-weight:500;text-decoration:none}
+.doc .dirjump a:focus-visible,.doc ul.dir a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.doc h2[id^="l-"]{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 96px)}
+.doc ul.dir{list-style:none;margin:0;padding:0;columns:14rem;column-gap:24px}
+.doc ul.dir li{max-width:none;margin:0;break-inside:avoid}
+.doc ul.dir li a{display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere}

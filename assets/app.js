@@ -19,7 +19,7 @@
   const topnote = $('#topnote'), cite = $('#cite'), ownernote = $('#ownernote');
   const noteFor = (g) => {
     const wrap = document.createDocumentFragment(), a = el('a', '', VIEW_ALL ? 'Back to the top ' + nf.format(TOPN) : 'See the list of all artists');
-    a.href = (VIEW_ALL ? 'index.html' : 'all.html') + (g.id === homeId ? '' : '#' + g.id);
+    a.href = (VIEW_ALL ? './' : 'all') + (g.id === homeId ? '' : '#' + g.id);
     wrap.append(VIEW_ALL ? 'This is the full list. Ledgertone follows only the top ' + nf.format(TOPN) + ' artists of each genre, the figures of all other artists are not updated. ' : 'Ledgertone follows the top ' + nf.format(TOPN) + ' artists of each genre. The list of all other artists is not updated. ', a);
     return wrap;
   };
@@ -84,7 +84,7 @@
   const linkMap = (window.LEDGERTONE_LINKS && typeof window.LEDGERTONE_LINKS === 'object') ? window.LEDGERTONE_LINKS : {};
   // Artist pages (owner decision, v0.82.0): data/artist-pages.js maps the same key to a generated page. The name opens that page, the Pandora pill still opens Pandora.
   const pageMap = (window.LEDGERTONE_PAGES && typeof window.LEDGERTONE_PAGES === 'object') ? window.LEDGERTONE_PAGES : {};
-  const pageOf = (n) => { const f = pageMap[norm(n)]; return (typeof f === 'string' && /^(artists\/)?[a-z0-9-]+\.html$/.test(f)) ? f : null; };
+  const pageOf = (n) => { const f = pageMap[norm(n)]; return (typeof f === 'string' && /^(artists\/)?[a-z0-9-]+\.html$/.test(f)) ? f.slice(0, -5) : null; };
   const pandoraLink = (u) => { const x = safeUrl(u); try { return x && /^(www\.)?pandora\.com$/.test(new URL(x).hostname) ? x : null; } catch (e) { return null; } };
   const spotifyLink = (id) => (typeof id === 'string' && /^[A-Za-z0-9]{22}$/.test(id)) ? 'https://open.spotify.com/artist/' + id : null;
   // Open Spotify links in the Spotify app (owner request, v0.72.0). Phones and tablets keep the plain https link: open.spotify.com is a universal link (iOS) and an app link (Android), so the installed app opens it by itself. Desktop browsers have no such handoff, so a plain click launches the app through the spotify: URI and falls back to the web page in a new tab if the browser never left the page (no app installed). Modified clicks (Ctrl, Cmd, Shift, middle button) keep the normal https behavior.
@@ -159,7 +159,7 @@
     if (all) parts.push(capped ? 'Top ' + nf.format(TOP) + ' of ' + nf.format(all) + ' artists' : nf.format(all) + (all === 1 ? ' artist' : ' artists'));
     if (topnote) { topnote.hidden = !(capped || (VIEW_ALL && i === 0 && all > TOPN)); if (!topnote.hidden) topnote.replaceChildren(noteFor(cur)); }
     // permalink line (v1.28.0, AGENTS.md rule 23): a stable address of the snapshot on screen, #<genre id>-<capture date>
-    if (cite) { cite.hidden = !s; if (s) { const f = (VIEW_ALL ? 'all.html' : '') + '#' + cur.id + '-' + s.capturedAt; const a = el('a', '', 'https://ledgertone.settwor.com.pl/' + f); a.href = f; cite.replaceChildren('Cite this snapshot: ', a); } }
+    if (cite) { cite.hidden = !s; if (s) { const f = (VIEW_ALL ? 'all' : '') + '#' + cur.id + '-' + s.capturedAt; const a = el('a', '', 'https://ledgertone.settwor.com.pl/' + f); a.href = f; cite.replaceChildren('Cite this snapshot: ', a); } }
     if (!s) parts.push('No data yet');
     if (s && s.note && !s.sample) parts.push(s.note);
     meta.textContent = parts.join(' \u00b7 ');
@@ -196,7 +196,7 @@
     // (same count as ownerRow in scripts/build-home.js); without a number in this snapshot it says only that he is also listed
     if (ownernote) {
       const oi = ranked.findIndex((a) => norm(a.name) === 'settwor');
-      const ol = el('a', '', 'Who runs Ledgertone'); ol.href = 'about.html';
+      const ol = el('a', '', 'Who runs Ledgertone'); ol.href = 'about';
       ownernote.replaceChildren('The ranking is run by SETTWOR' + (oi > -1 ? ', who is #' + (oi + 1) + ' in it. ' : ', who is also listed in the rankings. '), ol);
     }
     state.page = 1;
