@@ -3,6 +3,9 @@
 Format follows Keep a Changelog. Dates are YYYY-MM-DD.
 
 ## [1.78.1] - 2026-11-30
+### Fixed
+- Old root address `/plenka` added to `data/old-pages.js` (Search Console 404): redirect page and permanent 301 rules.
+
 ### Changed
 - Internal files are no longer published (owner request): new `.assetsignore` (instructions and notes, `docs/`, `scripts/`, `skills/`, `top100/`, build-only data, `CNAME`, git files). Rule 33 in `AGENTS.md`, check 18 in `scripts/check-release.js`. Effect to be confirmed on the live site. The GitHub repository is not affected.
 

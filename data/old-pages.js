@@ -73,6 +73,7 @@ window.LEDGERTONE_OLD_PAGES = [
   "phonk-king",
   "phonk-me",
   "phonkyrie",
+  "plenka",
   "raizhell",
   "reezy",
   "sadfriendd",
